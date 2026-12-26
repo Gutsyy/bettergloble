@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07111f">
+<title>Country Clash — Guess the country</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/globe.gl"></script>
+<style>
+:root{--bg:#07111f;--panel:#101e30;--panel2:#14253a;--line:#24364c;--muted:#91a4bb;--text:#edf5ff;--cyan:#5ee7ee;--green:#48d597;--red:#ff5f68}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#183656 0%,#07111f 58%);color:var(--text);font-family:"DM Sans",sans-serif;min-height:100vh}
+button,input{font:inherit}button{cursor:pointer}.shell{max-width:1420px;margin:auto;padding:24px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#50e3e9,#2484d9);display:grid;place-items:center;color:#07111f;font-size:24px;box-shadow:0 8px 30px #31c8dc33}.brand h1{font:700 22px "Space Grotesk";margin:0;letter-spacing:-.7px}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}.pill{border:1px solid var(--line);border-radius:999px;padding:9px 13px;color:#b9c9dc;font-size:12px;background:#0c1929}
+.layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(310px,.8fr);gap:18px}.panel{background:linear-gradient(180deg,#112239ed,#0d1a2bed);border:1px solid var(--line);border-radius:20px;box-shadow:0 18px 60px #0003;overflow:hidden}.globe-panel{position:relative;min-height:620px}.panel-top{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 0;position:relative;z-index:2}.eyebrow{color:var(--cyan);font-size:10px;font-weight:800;letter-spacing:1.7px;text-transform:uppercase}.round{font-size:12px;color:var(--muted)}#globeViz{height:540px;width:100%;min-height:420px}.globe-help{position:absolute;bottom:16px;left:20px;right:20px;display:flex;justify-content:space-between;gap:12px;align-items:center;pointer-events:none}.hint{font-size:11px;color:#a8bbd1;background:#07111fc9;border:1px solid #29415d;border-radius:999px;padding:8px 12px}
+.side{display:flex;flex-direction:column;gap:14px}.card{padding:18px}.card h2{font:600 16px "Space Grotesk";margin:0 0 5px}.sub{font-size:12px;color:var(--muted);line-height:1.5}.guess-form{display:flex;gap:8px;margin-top:14px}.guess-form input{min-width:0;flex:1;background:#071525;border:1px solid #2a405a;border-radius:11px;padding:13px 12px;color:var(--text);outline:none}.guess-form input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #5ee7ee18}.primary{border:0;border-radius:11px;background:linear-gradient(135deg,#5ee7ee,#46b9e8);color:#07111f;font-weight:800;padding:0 17px}.primary:disabled{opacity:.45;cursor:not-allowed}.feedback{margin-top:12px;min-height:40px;border-radius:10px;padding:10px 12px;background:#091727;color:#b8c9dc;font-size:12px;line-height:1.45}.feedback.good{color:#8ff0c1;border:1px solid #2e8c67}.feedback.bad{color:#ffc1a0}.legend{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:13px}.legend-item{text-align:center}.swatch{height:7px;border-radius:99px;margin-bottom:5px}.legend-item span{font-size:9px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.stat{background:#0a1929;border:1px solid #20354d;border-radius:12px;padding:10px}.stat strong{display:block;font:700 20px "Space Grotesk"}.stat span{font-size:10px;color:var(--muted)}
+.history{max-height:205px;overflow:auto;margin-top:12px}.guess-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid #1e3045;font-size:12px}.guess-row:last-child{border:0}.guess-left{display:flex;align-items:center;gap:9px}.dot{width:9px;height:9px;border-radius:50%}.distance{color:var(--muted);font-variant-numeric:tabular-nums}
+.score-list{margin-top:12px}.score-row{display:grid;grid-template-columns:26px 1fr auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid #1e3045;font-size:12px}.score-row:last-child{border:0}.rank{color:var(--muted);font-weight:800}.score-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.score-num{font-weight:800;color:var(--cyan)}
+.actions{display:flex;gap:8px;margin-top:14px}.secondary{flex:1;border:1px solid #2a405a;border-radius:10px;background:#14253a;color:#dceafa;padding:10px 12px;font-size:11px;font-weight:700}.secondary:hover{border-color:#5ee7ee}.small-note{font-size:10px;color:#7890aa;line-height:1.5;margin-top:10px}
+.modal-back{position:fixed;inset:0;background:#020811c9;display:none;place-items:center;padding:20px;z-index:10}.modal{max-width:420px;width:100%;padding:24px;border:1px solid #34506c;border-radius:20px;background:#102138;box-shadow:0 25px 100px #0009}.modal h2{font:700 25px "Space Grotesk";margin:0 0 8px}.modal p{color:#a8bbd1;font-size:13px;line-height:1.55}.modal input{width:100%;background:#071525;border:1px solid #2a405a;border-radius:10px;padding:12px;color:white;margin:8px 0 14px}.modal .primary{padding:12px 18px;width:100%}
+footer{text-align:center;color:#60758d;font-size:10px;padding:22px 0 8px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.globe-panel{min-height:500px}#globeViz{height:430px}.side{display:grid;grid-template-columns:1fr 1fr}.side .card:first-child{grid-column:1/-1}}
+@media(max-width:560px){.shell{padding:13px}.brand h1{font-size:19px}.pill{font-size:10px}.side{display:flex}.globe-panel{min-height:430px}#globeViz{height:365px;min-height:365px}.globe-help{bottom:10px;left:10px;right:10px}.hint{font-size:9px;padding:7px 9px}.panel-top{padding:14px 14px 0}.card{padding:15px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+ <div class="brand"><div class="logo">◎</div><div><h1>COUNTRY CLASH</h1><p>One globe. One mystery country. How close can you get?</p></div></div>
+ <div class="pill" id="datePill">DAILY CHALLENGE</div>
+</header>
+<main class="layout">
+ <section class="panel globe-panel">
+  <div class="panel-top"><div><div class="eyebrow">THE WORLD IS YOUR CLUE</div><div class="round" id="globeStatus">Loading the globe…</div></div><div class="round" id="guessCount">0 guesses</div></div>
+  <div id="globeViz"></div>
+  <div class="globe-help"><span class="hint">Drag to spin · Scroll to zoom</span><span class="hint">Tap a country to guess it</span></div>
+ </section>
+ <aside class="side">
+  <section class="panel card">
+   <div class="eyebrow">MAKE YOUR MOVE</div><h2>Guess the mystery country</h2>
+   <div class="sub">Type a country or tap one on the globe. The closer your guess, the hotter its colour.</div>
+   <form class="guess-form" id="guessForm"><input id="guessInput" list="countryOptions" autocomplete="off" placeholder="e.g. Australia" aria-label="Country guess"><datalist id="countryOptions"></datalist><button class="primary" id="guessButton">GUESS</button></form>
+   <div class="feedback" id="feedback" aria-live="polite">Your first guess is waiting. Good luck!</div>
+   <div class="legend">
+    <div class="legend-item"><div class="swatch" style="background:#f0444e"></div><span>Burning</span></div>
+    <div class="legend-item"><div class="swatch" style="background:#ff873d"></div><span>Hot</span></div>
+    <div class="legend-item"><div class="swatch" style="background:#ffd34e"></div><span>Warm</span></div>
+    <div class="legend-item"><div class="swatch" style="background:#72d6a2"></div><span>Cool</span></div>
+    <div class="legend-item"><div class="swatch" style="background:#398bd4"></div><span>Cold</span></div>
+   </div>
+   <div class="stats"><div class="stat"><strong id="statGuesses">0</strong><span>GUESSES</span></div><div class="stat"><strong id="statBest">—</strong><span>PERSONAL BEST</span></div><div class="stat"><strong id="statPlayed">0</strong><span>ROUNDS WON</span></div></div>
+  </section>
+  <section class="panel card">
+   <div class="eyebrow">YOUR TRAIL</div><h2>Guess history</h2><div class="sub">Every guess stays marked on the globe.</div>
+   <div class="history" id="history"><div class="sub" style="padding:13px 0">No guesses yet.</div></div>
+  </section>
+  <section class="panel card">
+   <div class="eyebrow">THE SCOREBOARD</div><h2>Local scorecard</h2><div class="sub">Your wins on this device, best score first.</div>
+   <div class="score-list" id="scoreList"><div class="sub" style="padding:13px 0">Win a round to start your scorecard.</div></div>
+   <div class="actions"><button class="secondary" id="shareBtn">SHARE RESULT</button><button class="secondary" id="newGameBtn">NEW RANDOM ROUND</button></div>
+   <div class="small-note">Daily challenge uses the same country for everyone on the same UTC date. Random rounds are just for practice.</div>
+  </section>
+ </aside>
+</main>
+<footer>COUNTRY CLASH · Built for curious minds · Your scores are saved in this browser</footer>
+</div>
+<div class="modal-back" id="nameModal"><div class="modal"><div class="eyebrow">YOU FOUND IT</div><h2 id="winTitle">Country discovered!</h2><p id="winCopy"></p><label for="playerName" class="sub">Name for your scorecard</label><input id="playerName" maxlength="20" placeholder="Enter your name"><button class="primary" id="saveScore">SAVE MY SCORE</button></div></div>
+<script>
+const GEO_URL='https://cdn.jsdelivr.net/npm/globe.gl/example/datasets/ne_110m_admin_0_countries.geojson';
+const EARTH_URL='https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-night.jpg';
+const STORAGE='countryClashScoresV1';
+const palette=['#398bd4','#72d6a2','#ffd34e','#ff873d','#f0444e'];
+let features=[], globe=null, target=null, guesses=[], won=false, mode='daily', pendingScore=null;
+const $=id=>document.getElementById(id);
+function normalize(s){return (s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')}
+function getName(f){return f.properties.ADMIN||f.properties.NAME||f.properties.name||''}
+function getCode(f){return f.properties.ADM0_A3||f.properties.ISO_A3||getName(f)}
+function coordsOf(f){
+ let pts=[];
+ function walk(x){if(typeof x[0]==='number'&&typeof x[1]==='number')pts.push(x);else if(Array.isArray(x))x.forEach(walk)}
+ walk(f.geometry.coordinates);
+ if(!pts.length)return [0,0];
+ // Average unit vectors so dateline-spanning polygons do not produce a bad longitude.
+ let x=0,y=0,z=0;pts.forEach(([lon,lat])=>{let a=lat*Math.PI/180,b=lon*Math.PI/180;x+=Math.cos(a)*Math.cos(b);y+=Math.cos(a)*Math.sin(b);z+=Math.sin(a)});
+ let n=Math.sqrt(x*x+y*y+z*z)||1;return [Math.atan2(y,x)*180/Math.PI,Math.asin(z/n)*180/Math.PI];
+}
+function distanceKm(a,b){let [lon1,lat1]=a,[lon2,lat2]=b;let r=Math.PI/180,dLat=(lat2-lat1)*r,dLon=(lon2-lon1)*r;let q=Math.sin(dLat/2)**2+Math.cos(lat1*r)*Math.cos(lat2*r)*Math.sin(dLon/2)**2;return 6371*2*Math.atan2(Math.sqrt(q),Math.sqrt(1-q))}
+function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function dailyTarget(list){let day=new Date().toISOString().slice(0,10);let candidates=list.filter(f=>getCode(f)!=='ATA'&&getName(f)&&f.properties.ISO_A2!=='-99').sort((a,b)=>getCode(a).localeCompare(getCode(b)));return candidates[hash(day)%candidates.length]}
+function colorFor(km){if(km<500)return palette[4];if(km<1500)return palette[3];if(km<3500)return palette[2];if(km<6500)return palette[1];return palette[0]}
+function updateGlobe(){if(!globe)return;globe.polygonCapColor(f=>{let g=guesses.find(x=>x.code===getCode(f));return g?g.color:'rgba(105,135,165,0.17)'}).polygonSideColor(()=> 'rgba(80,130,170,0.08)').polygonStrokeColor(()=> 'rgba(185,215,240,0.42)');}
+function setFeedback(msg,cls=''){ $('feedback').className='feedback '+cls;$('feedback').textContent=msg}
+function renderHistory(){let el=$('history');if(!guesses.length){el.innerHTML='<div class="sub" style="padding:13px 0">No guesses yet.</div>';return}el.innerHTML=guesses.slice().reverse().map((g,i)=>`<div class="guess-row"><div class="guess-left"><span class="dot" style="background:${g.color}"></span><span>${guesses.length-i}. ${escapeHtml(g.name)}</span></div><span class="distance">${g.distance===0?'Correct!':Math.round(g.distance).toLocaleString()+' km'}</span></div>`).join('')}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function updateStats(){ $('guessCount').textContent=guesses.length+' guess'+(guesses.length===1?'':'es');$('statGuesses').textContent=guesses.length;let scores=loadScores();$('statBest').textContent=scores.length?Math.min(...scores.map(s=>s.guesses)):'—';$('statPlayed').textContent=scores.length}
+function loadScores(){try{return JSON.parse(localStorage.getItem(STORAGE)||'[]')}catch(e){return []}}
+function renderScores(){let scores=loadScores().sort((a,b)=>a.guesses-b.guesses||b.time-a.time);$('scoreList').innerHTML=scores.length?scores.slice(0,8).map((s,i)=>`<div class="score-row"><span class="rank">#${i+1}</span><span class="score-name">${escapeHtml(s.name)} <span style="color:#7188a2">· ${escapeHtml(s.date)}</span></span><span class="score-num">${s.guesses} ${s.guesses===1?'guess':'guesses'}</span></div>`).join(''):'<div class="sub" style="padding:13px 0">Win a round to start your scorecard.</div>';updateStats()}
+function guessCountry(name){if(won)return;let n=normalize(name);if(!n)return;let f=features.find(x=>normalize(getName(x))===n||normalize(x.properties.NAME_LONG||'')===n||normalize(x.properties.FORMAL_EN||'')===n);if(!f){setFeedback('I could not match that to a country. Try choosing a name from the suggestions.','bad');return}let code=getCode(f);if(guesses.some(g=>g.code===code)){setFeedback('You have already guessed '+getName(f)+'. Try another country.','bad');return}
+ let km=distanceKm(coordsOf(f),coordsOf(target));let color=code===getCode(target)?'#48d597':colorFor(km);guesses.push({name:getName(f),code,distance:km,color});updateGlobe();renderHistory();updateStats();$('guessInput').value='';
+ if(code===getCode(target)){won=true;globe.controls().autoRotate=false;setFeedback('Bullseye! You found '+getName(target)+' in '+guesses.length+' guesses.','good');$('globeStatus').textContent='Mystery solved';pendingScore={guesses:guesses.length,date:new Date().toISOString().slice(0,10),mode};$('winTitle').textContent=getName(target)+' found!';$('winCopy').textContent=`You got it in ${guesses.length} ${guesses.length===1?'guess':'guesses'}. Add your name to your local scorecard.`;$('nameModal').style.display='grid';$('playerName').focus()}else{let desc=km<500?'Burning hot — you are incredibly close.':km<1500?'Hot! You are getting very close.':km<3500?'Warm — you are heading in the right direction.':km<6500?'Cool — not too far, keep exploring.':'Cold — that country is a long way away.';setFeedback(`${getName(f)} is ${Math.round(km).toLocaleString()} km away. ${desc}`)}
+}
+function startGame(newMode='daily'){mode=newMode;guesses=[];won=false;pendingScore=null;target=mode==='daily'?dailyTarget(features):features.filter(f=>getCode(f)!=='ATA'&&getName(f))[Math.floor(Math.random()*features.length)];$('datePill').textContent=mode==='daily'?'DAILY CHALLENGE':'PRACTICE ROUND';$('globeStatus').textContent=mode==='daily'?'One shared country for today':'Random practice country';setFeedback(mode==='daily'?'Everyone gets the same mystery country today. Make your first guess!':'Practice mode: a new random country has been selected.');renderHistory();updateStats();updateGlobe();if(globe){globe.controls().autoRotate=true;globe.pointOfView({lat:15,lng:10,altitude:2.25},900)}}
+$('guessForm').addEventListener('submit',e=>{e.preventDefault();guessCountry($('guessInput').value)});
+$('guessButton').addEventListener('click',()=>{});
+$('saveScore').addEventListener('click',()=>{let name=$('playerName').value.trim()||'Player';if(pendingScore){let s=loadScores();s.push({...pendingScore,name,time:Date.now()});localStorage.setItem(STORAGE,JSON.stringify(s));renderScores()}$('nameModal').style.display='none';setFeedback(`Score saved! ${name}, you got it in ${pendingScore.guesses} guesses.`,'good')});
+$('newGameBtn').addEventListener('click',()=>startGame('practice'));
+$('shareBtn').addEventListener('click',async()=>{let text;if(won){let marks=guesses.map(g=>g.distance===0?'🟩':g.color===palette[4]?'🟥':g.color===palette[3]?'🟧':g.color===palette[2]?'🟨':g.color===palette[1]?'🟩':'🟦').join('');text=`🌍 COUNTRY CLASH ${mode==='daily'?'Daily':'Practice'}\nI found today's country in ${guesses.length} guesses!\n${marks}\nCan you beat my score?`; }else{text='🌍 Try Country Clash — can you find the mystery country?';}try{await navigator.clipboard.writeText(text);setFeedback('Result copied. Paste it into your group chat!','good')}catch(e){setFeedback(text,'good')}});
+$('datePill').textContent='DAILY CHALLENGE';
+async function init(){try{let res=await fetch(GEO_URL);if(!res.ok)throw new Error('Could not load country map');let data=await res.json();features=data.features.filter(f=>f.geometry&&getName(f)&&getCode(f)!=='ATA'&&f.properties.ISO_A2!=='-99');features.forEach(f=>f._center=coordsOf(f));features.sort((a,b)=>getName(a).localeCompare(getName(b)));$('countryOptions').innerHTML=features.map(f=>`<option value="${escapeHtml(getName(f))}">`).join('');globe=new Globe($('globeViz'),{animateIn:true}).globeImageUrl(EARTH_URL).backgroundColor('rgba(0,0,0,0)').showAtmosphere(true).atmosphereColor('#4ba8dc').atmosphereAltitude(.16).polygonsData(features).polygonAltitude(.008).polygonCapColor(()=> 'rgba(105,135,165,0.17)').polygonSideColor(()=> 'rgba(80,130,170,0.08)').polygonStrokeColor(()=> 'rgba(185,215,240,0.42)').polygonLabel(({properties})=>`<div style="background:#0b1b2d;color:#eaf5ff;padding:7px 10px;border:1px solid #34506c;border-radius:8px;font:12px sans-serif">${escapeHtml(properties.ADMIN||properties.NAME||'Country')}<br><small style="color:#9fb4ca">Tap to guess</small></div>`).onPolygonClick(f=>{if(f)guessCountry(getName(f))});globe.pointOfView({lat:15,lng:10,altitude:2.25});globe.controls().autoRotate=true;globe.controls().autoRotateSpeed=.35;globe.controls().enableDamping=true;globe.controls().dampingFactor=.08;globe.width($('globeViz').clientWidth).height($('globeViz').clientHeight);window.addEventListener('resize',()=>globe&&globe.width($('globeViz').clientWidth).height($('globeViz').clientHeight));startGame('daily');renderScores();$('globeStatus').textContent='Globe ready — choose your first country'}catch(e){$('globeStatus').textContent='Map could not load';setFeedback('The map data could not be loaded. Check your internet connection and refresh the page.','bad');console.error(e)}}
+init();
+</script>
+</body>
+</html>
